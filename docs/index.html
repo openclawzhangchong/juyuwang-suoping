@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电脑遥控锁 PCRemoteLock — 手机一键锁屏局域网电脑</title>
+<meta name="description" content="手机 APP 一键控制局域网内 Windows 电脑：锁屏 / 睡眠 / 关机 / 重启。电脑端单文件免安装，自动扫描发现，开机自启。">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<style>
+:root{
+  --blue:#1976D2; --blue-dark:#0D47A1; --teal:#00897B; --red:#D32F2F;
+  --orange:#F57C00; --bg:#F5F7FA; --card:#FFFFFF; --text:#1F2937;
+  --muted:#6B7280; --border:#E5E7EB;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* 导航 */
+nav{position:sticky;top:0;z-index:99;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+nav .wrap{display:flex;align-items:center;gap:10px;height:56px}
+nav img{width:28px;height:28px;border-radius:6px}
+nav b{font-size:17px}
+nav .links{margin-left:auto;display:flex;gap:18px}
+nav a{color:var(--muted);text-decoration:none;font-size:14px}
+nav a:hover{color:var(--blue)}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,#0D47A1 0%,#1976D2 55%,#42A5F5 100%);color:#fff;padding:72px 0 84px;text-align:center}
+.hero .badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:4px 14px;border-radius:999px;font-size:13px;margin-bottom:18px}
+.hero h1{font-size:42px;letter-spacing:1px}
+.hero p.sub{margin:14px auto 30px;font-size:18px;opacity:.92;max-width:620px}
+.btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:12px;font-size:16px;font-weight:bold;text-decoration:none;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.apk{background:#fff;color:var(--blue-dark)}
+.btn.exe{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.5)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+.meta{margin-top:26px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.meta span{background:rgba(0,0,0,.18);padding:5px 14px;border-radius:999px;font-size:13px;opacity:.95}
+
+/* 通用 section */
+section{padding:58px 0}
+h2{font-size:28px;text-align:center;margin-bottom:10px}
+p.desc{text-align:center;color:var(--muted);margin-bottom:34px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+
+/* 原理图 */
+.how img{width:100%;max-width:900px;display:block;margin:0 auto;border-radius:12px}
+
+/* 界面预览 */
+.preview{display:flex;gap:48px;align-items:center;flex-wrap:wrap}
+.phone{flex:0 0 300px;margin:0 auto}
+.phone img{width:300px;border:10px solid #111;border-radius:36px;box-shadow:0 18px 50px rgba(0,0,0,.22);display:block;background:#fff}
+.preview .points{flex:1;min-width:280px}
+.points li{list-style:none;margin:16px 0;padding-left:34px;position:relative}
+.points li::before{content:"✔";position:absolute;left:0;top:0;color:var(--blue);font-weight:bold}
+.points b{font-size:16px}
+.points .muted{color:var(--muted);font-size:14px;display:block}
+.caption{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
+
+/* 功能卡片 */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.grid .card{padding:22px}
+.grid .ico{font-size:30px}
+.grid h3{font-size:17px;margin:10px 0 6px}
+.grid p{color:var(--muted);font-size:14px}
+.group-title{margin:36px 0 14px;font-size:19px;border-left:4px solid var(--blue);padding-left:12px}
+
+/* 快速开始 */
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.step{display:flex;gap:14px;margin:14px 0}
+.step .n{flex:0 0 30px;height:30px;background:var(--blue);color:#fff;border-radius:50%;text-align:center;line-height:30px;font-weight:bold;font-size:15px}
+.step p{font-size:14.5px;color:var(--text)}
+.step p .muted{color:var(--muted);font-size:13px}
+table.dl{width:100%;border-collapse:collapse;margin-top:22px;font-size:14.5px}
+table.dl th,table.dl td{border:1px solid var(--border);padding:10px 14px;text-align:left}
+table.dl th{background:#F0F4F8}
+table.dl a{color:var(--blue);font-weight:bold;text-decoration:none}
+table.dl a:hover{text-decoration:underline}
+
+/* FAQ */
+details{background:var(--card);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:16px 20px}
+details summary{cursor:pointer;font-weight:bold;font-size:15px}
+details p{margin-top:10px;color:var(--muted);font-size:14.5px}
+
+/* 安全提醒 */
+.warn{background:#FFF7E6;border:1px solid #F5C518;border-radius:14px;padding:20px 24px;font-size:14.5px}
+.warn b{color:#9A6700}
+
+/* 页脚 */
+footer{background:#0F172A;color:#94A3B8;padding:34px 0;font-size:13.5px;text-align:center}
+footer a{color:#7EB8F7;text-decoration:none}
+footer .tech{margin-top:8px;font-size:12.5px;opacity:.8}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <img src="assets/icon.png" alt="logo"><b>电脑遥控锁</b>
+    <div class="links">
+      <a href="#features">功能</a>
+      <a href="#setup">快速开始</a>
+      <a href="#faq">常见问题</a>
+      <a href="https://github.com/openclawzhangchong/juyuwang-suoping" target="_blank">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="badge">开源 · v1.0.0 · 局域网直连，不经过任何外部服务器</div>
+    <h1>电脑遥控锁</h1>
+    <p class="sub">手机上一键控制局域网内的 Windows 电脑：<b>锁屏 · 睡眠 · 关机 · 重启</b>。电脑端单文件免安装，手机自动扫描发现，就这么简单。</p>
+    <div class="btns">
+      <a class="btn apk" href="https://github.com/openclawzhangchong/juyuwang-suoping/releases/download/v1.0.0/PCRemoteLock.apk">⬇ 下载安卓 APP（APK）</a>
+      <a class="btn exe" href="https://github.com/openclawzhangchong/juyuwang-suoping/releases/download/v1.0.0/PCRemoteLock.exe">⬇ 下载 Windows 服务端（exe）</a>
+      <a class="btn ghost" href="https://github.com/openclawzhangchong/juyuwang-suoping/releases/latest" target="_blank">全部版本 Releases</a>
+    </div>
+    <div class="meta">
+      <span>🪟 Windows 10 / 11 · 64 位</span>
+      <span>🤖 Android 5.0 ~ 最新版</span>
+      <span>📦 免安装 · 免运行库</span>
+      <span>🔌 开机自启</span>
+    </div>
+  </div>
+</header>
+
+<section class="how">
+  <div class="wrap">
+    <h2>工作原理</h2>
+    <p class="desc">手机与电脑连同一个 WiFi 即可，全程局域网内通信，数据不出家门</p>
+    <div class="card">
+      <img src="assets/how-it-works.png" alt="工作原理示意图：手机 APP 通过 WiFi 局域网广播发现电脑，发送锁屏/睡眠/关机/重启命令" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>APP 界面</h2>
+    <p class="desc">简洁两区布局：上面选电脑，下面按按钮</p>
+    <div class="preview">
+      <div class="phone">
+        <img src="assets/app-ui.png" alt="电脑遥控锁 APP 界面示意图：设备列表 + 锁屏/睡眠/关机/重启四个按钮">
+      </div>
+      <ul class="points">
+        <li><b>自动扫描发现</b><span class="muted">打开 APP 自动列出局域网内所有装了服务端的电脑，每 5 秒刷新在线状态</span></li>
+        <li><b>一键锁屏，即刻生效</b><span class="muted">蓝色大按钮直接锁定电脑（等同 Win+L），无需确认</span></li>
+        <li><b>危险操作带确认框</b><span class="muted">睡眠 / 关机 / 重启 均弹出二次确认，防止误触</span></li>
+        <li><b>多台电脑统一管理</b><span class="muted">家里几台电脑都装上服务端，一个 APP 全部控制；长按可"忘记"设备</span></li>
+        <li><b>扫不到也能手动连</b><span class="muted">路由器开了 AP 隔离时，点"添加IP"直接输入电脑地址</span></li>
+      </ul>
+    </div>
+    <p class="caption">* 界面示意图，与实际 APP 布局、配色完全一致</p>
+  </div>
+</section>
+
+<section id="features" style="padding-top:0">
+  <div class="wrap">
+    <h2>功能一览</h2>
+    <p class="desc">两端分工：电脑端安静当服务，手机端负责按按钮</p>
+
+    <div class="group-title">📱 手机端（Android APP）</div>
+    <div class="grid">
+      <div class="card"><div class="ico">🔍</div><h3>自动扫描</h3><p>UDP 广播 + 定向广播 + 已知 IP 单播三路探测，兼顾各种路由器环境</p></div>
+      <div class="card"><div class="ico">🔒</div><h3>四键控制</h3><p>锁屏 / 睡眠 / 关机 / 重启，锁屏即时生效，危险操作二次确认</p></div>
+      <div class="card"><div class="ico">📶</div><h3>在线状态</h3><p>每 5 秒自动刷新，绿点在线、灰点离线，电脑开机状态一目了然</p></div>
+      <div class="card"><div class="ico">➕</div><h3>手动添加 IP</h3><p>广播被路由器隔离时可直接输 IP 连接，设备记忆持久保存</p></div>
+    </div>
+
+    <div class="group-title">🖥️ 电脑端（Windows 服务端）</div>
+    <div class="grid">
+      <div class="card"><div class="ico">📄</div><h3>单文件免安装</h3><p>14KB 单个 exe，无需安装 .NET 或任何运行库，放哪都能跑</p></div>
+      <div class="card"><div class="ico">🤫</div><h3>后台静默运行</h3><p>无窗口、无托盘、单实例防重复，只在任务管理器和日志里能看到它</p></div>
+      <div class="card"><div class="ico">🔌</div><h3>开机自启</h3><p>自动写注册表 Run 键，双击一次即完成注册，无需手动配置</p></div>
+      <div class="card"><div class="ico">🛡️</div><h3>防火墙自动放行</h3><p>自动提权添加放行规则（仅首次弹一次 UAC），拒绝也只每天最多提醒一次</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="setup" style="padding-top:0">
+  <div class="wrap">
+    <h2>快速开始</h2>
+    <p class="desc">前后 1 分钟：电脑跑一次安装脚本，手机装个 APP</p>
+    <div class="setup">
+      <div class="card">
+        <h3>🖥️ 电脑端（3 步）</h3>
+        <div class="step"><div class="n">1</div><p>下载 <b>PCRemoteLock.exe</b> 和 <b>install.cmd</b>，放到<b>固定目录</b>（如 <code>D:\PCRemoteLock\</code>）<span class="muted">不要放桌面/下载文件夹，挪动位置后需重新运行一次 install.cmd</span></p></div>
+        <div class="step"><div class="n">2</div><p>双击 <b>install.cmd</b>，弹出 UAC 点"<b>是</b>"<span class="muted">完成开机自启注册 + 防火墙放行</span></p></div>
+        <div class="step"><div class="n">3</div><p>完事。程序已在后台运行<span class="muted">验证：任务管理器找 PCRemoteLock.exe；日志在 %APPDATA%\PCRemoteLock\log.txt</span></p></div>
+      </div>
+      <div class="card">
+        <h3>📱 手机端（2 步）</h3>
+        <div class="step"><div class="n">1</div><p>下载 <b>PCRemoteLock.apk</b> 传到手机安装<span class="muted">系统提示"未知来源"时选择允许</span></p></div>
+        <div class="step"><div class="n">2</div><p>打开 APP，连<b>同一个 WiFi</b><span class="muted">几秒内自动扫出电脑 → 点选 → 按按钮</span></p></div>
+        <table class="dl">
+          <tr><th>文件</th><th>下载地址</th></tr>
+          <tr><td>📱 安卓 APP</td><td><a href="https://github.com/openclawzhangchong/juyuwang-suoping/releases/download/v1.0.0/PCRemoteLock.apk">PCRemoteLock.apk</a></td></tr>
+          <tr><td>🖥️ 电脑服务端</td><td><a href="https://github.com/openclawzhangchong/juyuwang-suoping/releases/download/v1.0.0/PCRemoteLock.exe">PCRemoteLock.exe</a></td></tr>
+          <tr><td>⚙️ 一键安装脚本</td><td><a href="https://github.com/openclawzhangchong/juyuwang-suoping/releases/download/v1.0.0/install.cmd">install.cmd</a></td></tr>
+          <tr><td>🗑️ 一键卸载脚本</td><td><a href="https://github.com/openclawzhangchong/juyuwang-suoping/releases/download/v1.0.0/uninstall.cmd">uninstall.cmd</a></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:0">
+  <div class="wrap">
+    <h2>常见问题</h2>
+    <p class="desc">扫不到、没反应，先看这里</p>
+    <details open><summary>APP 扫不到电脑？</summary><p>依次检查：① 电脑端在运行吗（任务管理器找 PCRemoteLock.exe）；② 在电脑上重新运行 install.cmd 并点"是"（防火墙放行）；③ 路由器开了"AP 隔离/访客网络"——点 APP 右上角"添加IP"手动输入电脑 IP；④ 手机和电脑必须在<b>同一个</b> WiFi/网段。</p></details>
+    <details><summary>能看到电脑但按了没反应？</summary><p>多半是电脑防火墙拦了 TCP 命令端口——在电脑上运行一次 install.cmd 点"是"即可；也可能是电脑刚好在锁屏/关机过程中。</p></details>
+    <details><summary>卸载怎么弄？</summary><p>电脑上双击 uninstall.cmd（弹 UAC 点"是"），自动停止进程、移除自启、删除防火墙规则；手机直接卸载 APP。</p></details>
+    <details><summary>安全吗？</summary><p>通信只在你自己的局域网内，不经任何外部服务器。但按当前设计<b>没有配对码</b>：同一 WiFi 里任何装了此 APP 的手机都能控制电脑。家里/可信办公室没问题，公共 WiFi 请勿使用。如需加配对码，欢迎提 issue。</p></details>
+    <details><summary>睡眠后叫不醒？</summary><p>网卡唤醒需要在电脑设备管理器 → 网卡属性 → 电源管理里开启"允许此设备唤醒计算机"，与本工具无关。</p></details>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="warn">⚠️ <b>安全提醒：</b>本项目按需求采用<b>免配对</b>设计——同一局域网内任何安装了 APP 的手机都能控制电脑。请在可信网络中使用；公共 WiFi 下请务必先卸载电脑端服务。</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>电脑遥控锁 PCRemoteLock</b> · 开源免费 ·
+      <a href="https://github.com/openclawzhangchong/juyuwang-suoping" target="_blank">GitHub 源码</a> ·
+      <a href="https://github.com/openclawzhangchong/juyuwang-suoping/releases/latest" target="_blank">下载最新版</a></p>
+    <p class="tech">通信协议：UDP 47474 广播发现 · TCP 47475 命令通道 · 服务端 C#（.NET Framework 自带编译） · 客户端原生 Java</p>
+  </div>
+</footer>
+
+</body>
+</html>
