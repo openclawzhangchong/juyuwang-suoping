@@ -1,0 +1,12 @@
+# 构建工具链与产物（体积大；可按 README 说明重新下载/构建）
+downloads/
+android/build/
+dist/
+*.idsig
+
+# 签名密钥不入库（构建脚本会自动生成 debug.keystore）
+android/debug.keystore
+
+# 系统杂项
+Thumbs.db
+.DS_Store
